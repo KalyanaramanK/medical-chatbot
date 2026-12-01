@@ -226,3 +226,7 @@ The GitHub Actions workflow runs tests; it does not deploy the application.
   health information.
 - Restrict network access during testing. Add authentication, rate limiting, and
   HTTPS before making the service broadly accessible.
+
+  ## output
+  <img width="1917" height="1013" alt="image" src="https://github.com/user-attachments/assets/e59246d3-7356-411b-89e4-3465c58482d3" />
+

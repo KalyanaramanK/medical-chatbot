@@ -33,7 +33,6 @@ FRONTEND_ORIGINS = {
     origin.strip().rstrip("/")
     for origin in os.environ.get(
         "FRONTEND_ORIGINS",
-        "https://chatbot-887c5.web.app,https://chatbot-887c5.firebaseapp.com,"
         "http://localhost:8080,http://127.0.0.1:8080",
     ).split(",")
     if origin.strip()

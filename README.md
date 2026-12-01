@@ -7,9 +7,8 @@ Do not submit personally identifiable or sensitive health information.
 
 ## Architecture
 
-- **Frontend:** static HTML, CSS, and JavaScript hosted on Firebase Hosting, or served
-  locally by Flask.
-- **API:** Flask application served by Gunicorn on Render.
+- **Web app and API:** Flask application served by Gunicorn in a Docker container on
+  Amazon ECS Express Mode. Flask serves the frontend and API from the same origin.
 - **Retrieval:** PDF text is split into chunks, embedded with
   `sentence-transformers/all-MiniLM-L6-v2`, and stored in Qdrant.
 - **Generation:** LangChain passes retrieved context to the configured Groq model.
@@ -55,16 +54,22 @@ Tests use mocked services and do not require live model or Qdrant credentials.
 
 ## Deployment
 
-The Render Blueprint in `render.yaml` deploys the Flask API. Configure
-`GROQ_API_KEY`, `QDRANT_URL`, and `QDRANT_API_KEY` as Render secrets. Deploy the static
-site from `static/` to Firebase Hosting and set `CHATBOT_API_BASE_URL` in
-`static/config.js` to the deployed API base URL. The backend `FRONTEND_ORIGINS`
-setting must list the exact frontend origins.
+Build the included `Dockerfile`, push the image to Amazon ECR, then deploy it with
+Amazon ECS Express Mode. Configure the container port as `8080` and health check path
+as `/health`. Supply `GROQ_API_KEY`, `QDRANT_URL`, and `QDRANT_API_KEY` from AWS
+Secrets Manager or Systems Manager Parameter Store; do not put credentials in the
+image or source control. Use Qdrant Cloud (or another externally reachable Qdrant
+service) for persistent vector storage; the container's local filesystem is ephemeral.
+ECS Express Mode requires an ECR image and the ECS task execution and infrastructure
+IAM roles. See the [ECS Express Mode getting-started guide](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/express-service-getting-started.html).
+
+The Flask app serves its frontend and API on the same origin, so no separate frontend
+hosting or CORS configuration is needed. If you host the frontend separately, set
+`FRONTEND_ORIGINS` to a comma-separated list of its exact origins.
 
 After deployment, check `/health` for process status and `/ready` for RAG readiness.
 The API returns a not-ready response until a model and compatible Qdrant collection
-are available. Free-tier sleep, quotas, provider outages, and latency may affect
-availability. The GitHub Actions workflow runs tests; it does not deploy to AWS.
+are available. The GitHub Actions workflow runs tests; it does not deploy to AWS.
 
 ## Limitations
 

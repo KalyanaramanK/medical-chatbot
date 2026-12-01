@@ -8,7 +8,7 @@ _test_environment = patch.dict(
     {
         "PYTHON_DOTENV_DISABLED": "1",
         "GROQ_API_KEY": "",
-        "OPENAI_API_KEY": "",
+        
         "QDRANT_URL": "",
         "QDRANT_API_KEY": "",
     },
@@ -109,12 +109,12 @@ class ChatRouteTests(unittest.TestCase):
     def test_allowed_frontend_origin_receives_cors_header(self):
         response = self.client.get(
             "/health",
-            headers={"Origin": "https://chatbot-887c5.web.app"},
+            headers={"Origin": "http://localhost:8080"},
         )
 
         self.assertEqual(
             response.headers["Access-Control-Allow-Origin"],
-            "https://chatbot-887c5.web.app",
+            "http://localhost:8080",
         )
 
     def test_unlisted_origin_does_not_receive_cors_header(self):
